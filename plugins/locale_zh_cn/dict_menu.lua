@@ -235,4 +235,5 @@ return {
   ["Refresh Listing"] = "刷新列表",
   ["Check for Updates"] = "检查更新",
   ["Upgrade All"] = "全部升级",
+  ["Open With Other App..."] = "使用其他程序打开...",
 }
