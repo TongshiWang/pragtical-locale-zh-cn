@@ -4,9 +4,9 @@
 [![Release](https://img.shields.io/github/v/release/TongshiWang/pragtical-locale-zh-cn?color=549159)](https://github.com/TongshiWang/pragtical-locale-zh-cn/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **English Summary**: Simplified Chinese (`zh-CN`) UI localization plugin for [Pragtical](https://pragtical.dev/) (`mod-version: 3`), now officially listed in `pragtical/plugins`. Translates top/context menus, settings panels, dialogs, status bar tooltips, command prompts, and the Plugin Manager without modifying built-in files. Compatible with Windows, Linux, and macOS. Install via PPM: `ppm install locale_zh_cn`.
+> **English Summary**: Simplified Chinese (`zh-CN`) UI localization plugin for [Pragtical](https://pragtical.dev/) (`mod-version: 3`), now officially listed in `pragtical/plugins`. Translates top/context menus, settings panels, dialogs, status bar tooltips, command prompts, and the Plugin Manager without modifying built-in files. Pure-Lua design targeting Windows, Linux, and macOS — **verified on real Windows 11 hardware only; Windows 10, Linux, and macOS have NOT been verified on real machines**. Install via PPM: `ppm install locale_zh_cn`.
 
-[Pragtical](https://pragtical.dev/) 文本编辑器的**简体中文界面汉化插件**（`mod-version: 3`），不修改编辑器内置文件，支持 Windows / Linux / macOS 全平台。
+[Pragtical](https://pragtical.dev/) 文本编辑器的**简体中文界面汉化插件**（`mod-version: 3`），不修改编辑器内置文件。采用纯 Lua 实现，面向跨平台使用（**目前仅在 Windows 11 实机验收，Windows 10、Linux 及 macOS 未经真机验证**）。
 
 <p align="center">
   <img src="docs/preview-compare.png" alt="汉化前后对比 (Before vs After)" width="96%" />
@@ -30,8 +30,8 @@
 
 ## 兼容性
 
-- **Pragtical 版本**：已于 **Pragtical 3.15.0-jit**（`mod-version: 3`）实测通过。
-- **操作系统**：Windows 10/11、Linux、macOS 通用。
+- **Pragtical 版本**：已于 **Windows 11** 上的 **Pragtical 3.15.0-jit**（`mod-version: 3`）实机验收通过。
+- **平台实机验证说明**：插件为纯 Lua 文本映射，理论上通用；但**目前仅在 Windows 11 系统实机验收过，Windows 10、Linux 及 macOS 均未经真机验证**。
 
 ---
 
