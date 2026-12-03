@@ -159,6 +159,14 @@ return {
   ["JetBrains SVG Icons"] = "JetBrains SVG 图标",
   ["File Tree SVG Icons"] = "文件树 SVG 图标",
   ["Editor Tab SVG Icons"] = "标签栏 SVG 图标",
+  ["Toggle Reading / Exact Mode"] = "切换阅读 / 准确格式模式",
+  ["Switch to Reading Mode"] = "切换至阅读模式",
+  ["Switch to Exact Layout Mode"] = "切换至准确格式模式",
+  ["Toggle Revisions & Comments"] = "切换修订痕迹与批注",
+  ["Fit Width"] = "适应宽度",
+  ["Clear DocLens Cache"] = "清理 DocLens 缓存",
+  ["Open in Reading Mode"] = "以阅读模式打开",
+  ["Open in Exact Layout Mode"] = "以准确格式模式打开",
 
   -- 工具菜单
   ["Command Palette…"] = "命令面板…",
