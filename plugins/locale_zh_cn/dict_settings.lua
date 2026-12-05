@@ -585,6 +585,7 @@ return {
   ["Drag to move. Hold Ctrl while dropping to copy."] = "直接拖拽为移动；放下时按住 Ctrl 键为复制。",
   ["Drag to Other Windows"] = "拖出到外部窗口",
   ["Use native Windows drag and drop outside Pragtical."] = "拖出 Pragtical 窗口时调用 Windows 原生文件拖拽操作。",
+  ["Use native OS drag and drop (Windows OLE / Linux X11 XDND) outside Pragtical."] = "拖出 Pragtical 窗口时调用系统原生文件拖拽（Windows OLE / Linux X11 XDND）。",
   ["Allow External Moves"] = "允许外部程序移动原文件",
   ["Allow the receiving application to move the original if it supports moves."] = "当目标外部应用支持移动操作时允许其直接移动原文件。",
   ["Open in Editor Pane"] = "拖到编辑区窗格直接打开",
