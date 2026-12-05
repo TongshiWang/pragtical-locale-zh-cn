@@ -189,7 +189,62 @@ local PATTERNS = {
   },
   { "^Open (https?://.+)$", "打开链接 %1" },
   { "^Open (#.+)$", "跳转到锚点 %1" },
+  { "^Matches:%s*(.+)$", "匹配：%1" },
+  { "^Can't find source for (.+)%.$", "找不到 %1 的源码。" },
+  { "^Can't find README for (.+)%.$", "找不到 %1 的 README。" },
   { "^Flying Island Opacity: (.+)$", "Flying Island 不透明度: %1" },
+}
+
+local LANGUAGE_DISPLAY_NAMES = {
+  Assembly_riscv = "RISC-V 汇编",
+  ["Assembly Riscv"] = "RISC-V 汇编",
+  ["Assembly X86"] = "x86 汇编",
+  ["Autohotkey V1"] = "AutoHotkey v1",
+  Bib = "BibTeX",
+  Cmake = "CMake",
+  Cpp = "C++",
+  Csharp = "C#",
+  Css = "CSS",
+  Edp = "FreeFEM++",
+  Ejs = "EJS",
+  Env = "Env (.env)",
+  Erb = "ERB",
+  Fstab = "fstab",
+  Gabc = "GABC",
+  Gdscript = "GDScript",
+  Glsl = "GLSL",
+  Gmi = "Gemtext",
+  Graphql = "GraphQL",
+  Hlsl = "HLSL",
+  Hs = "Haskell",
+  Htaccess = ".htaccess",
+  Html = "HTML",
+  Ini = "INI",
+  Iss = "Inno Setup",
+  Js = "JavaScript",
+  Json = "JSON",
+  Jsx = "JSX",
+  Kdl = "KDL",
+  Md = "Markdown",
+  Miniscript = "MiniScript",
+  Objc = "Objective-C",
+  Openscad = "OpenSCAD",
+  Php = "PHP",
+  Pico8 = "PICO-8",
+  Pkgbuild = "PKGBUILD",
+  Po = "PO (Gettext)",
+  Powershell = "PowerShell",
+  Psql = "PostgreSQL",
+  Rescript = "ReScript",
+  Sh = "Shell 脚本",
+  ["Ssh Config"] = "SSH 配置",
+  St = "IEC 61131-3 ST",
+  Tex = "TeX",
+  Toml = "TOML",
+  Ts = "TypeScript",
+  Tsx = "TSX",
+  Xml = "XML",
+  Yaml = "YAML",
 }
 
 tr = function(text)
@@ -207,6 +262,11 @@ tr = function(text)
     if DICT[stem] then
       return DICT[stem] .. "："
     end
+  end
+
+  local lang_name = text:match("^Language (.+)$")
+  if lang_name then
+    return "语言语法：" .. (LANGUAGE_DISPLAY_NAMES[lang_name] or lang_name)
   end
 
   local desc, def = text:match("^(.-)%s*%(default:%s*(.-)%)$")
@@ -422,11 +482,31 @@ local function wrap_command_view()
 end
 
 -- 5. StatusView Hook
+local wrapped_status_items = setmetatable({}, { __mode = "k" })
+
+local function wrap_status_item(item)
+  if type(item) ~= "table" or wrapped_status_items[item] then return end
+  if type(item.tooltip) == "string" and item.tooltip ~= "" then
+    item.tooltip = tr(item.tooltip)
+  end
+  if (item.name == "command:find-file-matches" or item.name == "command:find-file-clear-cache")
+    and type(item.get_item) == "function"
+  then
+    local orig_get_item = item.get_item
+    item.get_item = function(self, ...)
+      local res = orig_get_item(self, ...)
+      if type(res) == "table" then
+        return translate_styled_text(res)
+      end
+      return res
+    end
+  end
+  wrapped_status_items[item] = true
+end
+
 local function translate_status_items()
   for _, item in ipairs(core.status_view.items) do
-    if type(item.tooltip) == "string" and item.tooltip ~= "" then
-      item.tooltip = tr(item.tooltip)
-    end
+    wrap_status_item(item)
   end
 end
 
@@ -435,9 +515,12 @@ local function wrap_status_view()
 
   local orig_add_item = StatusView.add_item
   function StatusView:add_item(options)
-    if type(options) == "table" and type(options.tooltip) == "string" and options.tooltip ~= "" then
+    if type(options) == "table" then
       local copy = common.merge({}, options)
-      copy.tooltip = tr(options.tooltip)
+      if type(copy.tooltip) == "string" and copy.tooltip ~= "" then
+        copy.tooltip = tr(copy.tooltip)
+      end
+      wrap_status_item(copy)
       return orig_add_item(self, copy)
     end
     return orig_add_item(self, options)
@@ -660,6 +743,223 @@ local function wrap_view_get_name(cls)
   wrapped_view_classes[cls] = true
 end
 
+local wrapped_plugin_views = setmetatable({}, { __mode = "k" })
+local wrapped_plugin_summaries = setmetatable({}, { __mode = "k" })
+local wrapped_plugin_details = setmetatable({}, { __mode = "k" })
+
+local PLUGIN_TYPE_LABELS = {
+  plugin = "插件",
+  color = "配色",
+  font = "字体",
+  library = "依赖库",
+  core = "核心",
+}
+
+local PLUGIN_STATUS_LABELS = {
+  installed = "已安装",
+  available = "可安装",
+  bundled = "内置",
+  upgradable = "可更新",
+  orphan = "孤立插件",
+  modified = "已修改",
+  ["local"] = "本地",
+  core = "核心",
+  special = "特殊",
+  incompatible = "不兼容",
+}
+
+local function plugin_status_color(status)
+  if status == "installed" or status == "bundled" then return style.good end
+  if status == "orphan" or status == "modified" then return style.warn end
+  if status == "local" then return style.dim end
+  if status == "upgradable" then return style.accent end
+  if status == "core" then return style.warn end
+  if status == "special" then return style.modified end
+  return style.text
+end
+
+local function plugin_fit_text(font, text, width)
+  text = tostring(text or "")
+  if width <= 0 then return "" end
+  if font:get_width(text) <= width then return text end
+  if font:get_width("...") > width then return "" end
+  local chars = {}
+  for g in common.utf8_graphemes(text) do
+    chars[#chars + 1] = g
+  end
+  local low, high = 0, #chars
+  while low < high do
+    local mid = math.ceil((low + high) / 2)
+    if font:get_width(table.concat(chars, "", 1, mid) .. "...") <= width then
+      low = mid
+    else
+      high = mid - 1
+    end
+  end
+  return table.concat(chars, "", 1, low) .. "..."
+end
+
+local function plugin_wrap_text(font, text, width)
+  local lines = {}
+  width = math.max(font:get_width("W"), width)
+  for paragraph in (tostring(text or "") .. "\n"):gmatch("(.-)\n") do
+    local line = ""
+    for token in paragraph:gmatch("%S+") do
+      local word = token
+      if line ~= "" and font:get_width(line .. " " .. word) > width then
+        lines[#lines + 1], line = line, ""
+      end
+      if font:get_width(word) > width then
+        local chunk = ""
+        for g in common.utf8_graphemes(word) do
+          local next_chunk = chunk .. g
+          if chunk ~= "" and font:get_width(next_chunk) > width then
+            lines[#lines + 1] = chunk
+            chunk = g
+          else
+            chunk = next_chunk
+          end
+        end
+        word = chunk
+      end
+      line = line == "" and word or line .. " " .. word
+    end
+    lines[#lines + 1] = line
+  end
+  return lines
+end
+
+local function wrap_plugin_summary_cls(cls)
+  if not cls or wrapped_plugin_summaries[cls] then return end
+  wrapped_plugin_summaries[cls] = true
+  function cls:draw()
+    if not self:is_visible() then return false end
+    local plugin, font = self.plugin, style.font
+    local x, y, gap = self.position.x, self.position.y, style.padding.x
+    local version = tostring(plugin.status == "core" and VERSION or plugin.version_display or plugin.version or "")
+    local version_width = math.min(font:get_width(version), self.size.x * 0.4)
+    local color = plugin_status_color(plugin.status)
+    local name = plugin.name or plugin.id
+    local title = name ~= plugin.id and (name .. " (" .. plugin.id .. ")") or name
+    renderer.draw_text(font, plugin_fit_text(font, title, self.size.x - version_width - gap),
+      x, y, plugin.status == "upgradable" and color or style.text)
+    local right = plugin_fit_text(font, version, version_width)
+    renderer.draw_text(font, right, x + self.size.x - font:get_width(right), y, color)
+    local status = PLUGIN_STATUS_LABELS[plugin.status] or tostring(plugin.status or "")
+    local status_width = math.min(font:get_width(status), self.size.x * 0.4)
+    local tags = table.concat(plugin.tags or {}, ", ")
+    local ptype = PLUGIN_TYPE_LABELS[plugin.type] or (plugin.type or "plugin")
+    local metadata = ptype .. (tags ~= "" and ("   " .. tags) or "")
+    local bottom = y + font:get_height() + style.padding.y / 2
+    renderer.draw_text(font, plugin_fit_text(font, metadata, self.size.x - status_width - gap), x, bottom, style.dim)
+    right = plugin_fit_text(font, status, status_width)
+    renderer.draw_text(font, right, x + self.size.x - font:get_width(right), bottom, color)
+    return true
+  end
+end
+
+local function wrap_plugin_details_cls(cls)
+  if not cls or wrapped_plugin_details[cls] then return end
+  wrapped_plugin_details[cls] = true
+  function cls:update_lines()
+    if self.cached_width == self.size.x and self.cached_scale == SCALE
+      and self.cached_text == style.text and self.cached_dim == style.dim then return end
+    self.cached_width, self.cached_scale = self.size.x, SCALE
+    self.cached_text, self.cached_dim = style.text, style.dim
+    self.lines = {}
+    local plugin = self.plugin
+    if not plugin then return end
+    local function add(text, color)
+      for _, line in ipairs(plugin_wrap_text(style.font, text, self.size.x - style.padding.x * 2)) do
+        self.lines[#self.lines + 1] = { text = line, color = color or style.text }
+      end
+    end
+    add(plugin.description or tr("No description available."))
+    add("")
+    local ptype = PLUGIN_TYPE_LABELS[plugin.type] or (plugin.type or "plugin")
+    local pstatus = PLUGIN_STATUS_LABELS[plugin.status] or (plugin.status or tr("unknown"))
+    add("类型: " .. ptype .. "    状态: " .. pstatus, plugin_status_color(plugin.status))
+    add("版本: " .. tostring(plugin.status == "core" and VERSION or plugin.version_display or plugin.version or tr("unknown")))
+    if plugin.available_version then add("可用版本: " .. plugin.available_version) end
+    add("作者: " .. (plugin.author or tr("unknown")), style.dim)
+    if #(plugin.tags or {}) > 0 then add("标签: " .. table.concat(plugin.tags, ", "), style.dim) end
+    local dependencies = {}
+    for id, options in pairs(plugin.dependencies or {}) do
+      dependencies[#dependencies + 1] = id .. (type(options) == "table" and options.version and (" " .. options.version) or "")
+    end
+    table.sort(dependencies)
+    if #dependencies > 0 then add("依赖: " .. table.concat(dependencies, ", "), style.dim) end
+    if plugin.repository or plugin.remote then add("仓库: " .. (plugin.remote or plugin.repository), style.dim) end
+    if plugin.path then add("路径: " .. plugin.path, style.dim) end
+  end
+end
+
+local function wrap_plugin_view(cls)
+  if type(cls) ~= "table" or wrapped_plugin_views[cls] then return end
+  wrapped_plugin_views[cls] = true
+  wrap_view_get_name(cls)
+
+  local orig_draw = cls.draw
+  function cls:draw(...)
+    local orig_common_draw_text = common.draw_text
+    common.draw_text = function(font, color, text, ...)
+      if type(text) == "string" then
+        text = tr(text)
+      end
+      return orig_common_draw_text(font, color, text, ...)
+    end
+    local ok, res = pcall(orig_draw, self, ...)
+    common.draw_text = orig_common_draw_text
+    if not ok then error(res, 2) end
+    return res
+  end
+
+  local orig_progress_strip = cls.draw_progress_strip
+  if type(orig_progress_strip) == "function" then
+    function cls:draw_progress_strip(...)
+      local orig_err = self.error_message
+      local orig_prog = self.progress
+      if type(orig_err) == "string" then
+        self.error_message = tr(orig_err)
+      end
+      if type(orig_prog) == "table" and type(orig_prog.label) == "string" then
+        self.progress = { label = tr(orig_prog.label), percent = orig_prog.percent }
+      end
+      local ok, err = pcall(orig_progress_strip, self, ...)
+      self.error_message = orig_err
+      self.progress = orig_prog
+      if not ok then error(err, 2) end
+    end
+  end
+
+  local orig_build_controls = cls.build_controls
+  if type(orig_build_controls) == "function" then
+    function cls:build_controls(...)
+      local res = orig_build_controls(self, ...)
+      if self.details_body then
+        wrap_plugin_details_cls(getmetatable(self.details_body))
+      end
+      return res
+    end
+  end
+
+  local orig_build_row = cls.build_row
+  if type(orig_build_row) == "function" then
+    function cls:build_row(row, plugin, ...)
+      local res = orig_build_row(self, row, plugin, ...)
+      if type(row) == "table" and type(row.childs) == "table" then
+        for _, child in ipairs(row.childs) do
+          if child.plugin == plugin then
+            wrap_plugin_summary_cls(getmetatable(child))
+            break
+          end
+        end
+      end
+      return res
+    end
+  end
+end
+
 local function wrap_views()
   wrap_view_get_name(LogView)
 
@@ -689,7 +989,12 @@ local function wrap_views()
     then
       local mt = getmetatable(view)
       if mt then
-        wrap_view_get_name(mt)
+        local pv = package.loaded["plugins.plugin_manager.plugin_view"]
+        if mt == pv then
+          wrap_plugin_view(mt)
+        else
+          wrap_view_get_name(mt)
+        end
       end
     end
     return orig_add_view(self, view, ...)
@@ -714,7 +1019,7 @@ core.add_thread(function()
 
   local plugin_view = package.loaded["plugins.plugin_manager.plugin_view"]
   if type(plugin_view) == "table" then
-    wrap_view_get_name(plugin_view)
+    wrap_plugin_view(plugin_view)
   end
 
   core.redraw = true

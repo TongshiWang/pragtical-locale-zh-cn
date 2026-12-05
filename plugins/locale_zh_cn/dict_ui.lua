@@ -229,6 +229,15 @@ return {
   ["List only monospaced fonts?"] = "是否仅列出等宽字体？",
   ["Unsaved Changes; Confirm Close"] = "存在未保存的更改；确认关闭",
   ["Enter repository url"] = "输入仓库 URL",
+  ["Enter plugin name"] = "输入插件名称",
+
+  -- Autorestart / Project Search / Find File 补充
+  ["Project Configuration Changed"] = "项目配置已更改",
+  ["User Configuration Changed"] = "用户配置已更改",
+  ["Stop Search"] = "停止搜索",
+  ["Clear results"] = "清空搜索结果",
+  ["Syntax error on regular expression"] = "正则表达式语法错误",
+  ["Refresh Files List"] = "刷新文件列表",
 
   -- 插件管理器 (PluginView)
   ["Search plugins..."] = "搜索插件...",
@@ -261,6 +270,17 @@ return {
   ["Working..."] = "正在处理...",
   ["Loading plugins..."] = "正在加载插件...",
   ["No matching plugins"] = "没有匹配的插件",
+  ["No description available."] = "暂无描述。",
+  ["Checking for plugin updates..."] = "正在检查插件更新...",
+  ["Upgrading installed plugins..."] = "正在升级已安装的插件...",
+  ["Adding repository..."] = "正在添加插件仓库...",
+  ["Removing repository..."] = "正在移除插件仓库...",
+  ["Installing plugins..."] = "正在安装插件...",
+  ["Reinstalling plugins..."] = "正在重新安装插件...",
+  ["Uninstalling plugins..."] = "正在卸载插件...",
+  ["Applying plugin changes..."] = "正在应用插件更改...",
+  ["Fetching plugin source..."] = "正在获取插件源码...",
+  ["unknown"] = "未知",
   ["Refreshing plugin listing..."] = "正在刷新插件列表...",
   ["Unable to refresh plugins"] = "无法刷新插件列表",
   ["Plugin operation failed"] = "插件操作失败",

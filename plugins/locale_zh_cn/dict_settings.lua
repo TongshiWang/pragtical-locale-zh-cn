@@ -241,6 +241,7 @@ return {
 
   -- 内置插件名称（包含无 config_spec 的插件 prettify 名称）
   ["Contextmenu"] = "右键菜单 (ContextMenu)",
+  ["Detectindent"] = "自动检测缩进 (Detectindent)",
   ["Macro"] = "宏录制 (Macro)",
   ["Plugin Manager"] = "插件管理器",
   ["Quote"] = "引号包裹 (Quote)",
@@ -249,6 +250,14 @@ return {
   ["Tabularize"] = "表格对齐 (Tabularize)",
   ["Toolbarview"] = "工具栏视图 (ToolbarView)",
   ["Locale Zh Cn"] = "简体中文汉化 (Locale Zh Cn)",
+
+  -- Language Lua / PHP
+  ["Language Lua"] = "语言语法：Lua",
+  ["Annotations"] = "注解高亮",
+  ["Toggle highlighting of annotation comments."] = "开启或关闭 Lua 注释中的类型注解（@param/@return 等）高亮。",
+  ["Language PHP"] = "语言语法：PHP",
+  ["SQL Strings"] = "SQL 字符串高亮",
+  ["Highlight as SQL, strings starting with sql statements, depends on language_psql."] = "将以 SQL 语句开头的字符串按 SQL 语法高亮（依赖 language_psql 插件）。",
 
   -- Autocomplete
   ["Autocomplete"] = "自动补全 (Autocomplete)",
