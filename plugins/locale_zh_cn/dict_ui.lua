@@ -363,4 +363,15 @@ return {
   ["Static · Notes in Reading"] = "静态版式 · 备注见阅读模式",
   ["Doclens: Open With"] = "DocLens：选择其他程序打开",
   ["Doclens: Reveal In Folder"] = "DocLens：在文件夹中显示",
+
+  -- Markdown Mode / Treeview Remember Size / Treeview Drag & Drop
+  ["Source Mode"] = "源码模式",
+  ["Split Preview"] = "分屏预览",
+  ["Treeview saved width reset to default"] = "已重置侧边栏保存的宽度，恢复默认值",
+  ["Destination exists"] = "目标位置已存在同名项",
+  ["Overwrite"] = "覆盖",
+  ["Keep Both"] = "保留两者",
+  ["Drop into Treeview"] = "拖入文件树",
+  ["Copy Here"] = "复制到此处",
+  ["Move Here"] = "移动到此处",
 }

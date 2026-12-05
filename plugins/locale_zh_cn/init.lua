@@ -192,6 +192,8 @@ local PATTERNS = {
   { "^Matches:%s*(.+)$", "匹配：%1" },
   { "^Can't find source for (.+)%.$", "找不到 %1 的源码。" },
   { "^Can't find README for (.+)%.$", "找不到 %1 的 README。" },
+  { "^An entry already exists at:\n(.-)\nOverwrite replaces the existing file or entire folder%.$", "目标路径已存在：\n%1\n选择「覆盖」将替换现有文件或整个文件夹。" },
+  { "^Drop (.-) into:\n(.+)$", "是否将 %1 拖入目录：\n%2" },
   { "^Flying Island Opacity: (.+)$", "Flying Island 不透明度: %1" },
 }
 
